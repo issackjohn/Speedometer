@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Notes Workspace</title>
+      <script type="module" crossorigin src="./assets/index.js"></script>
+      <link rel="stylesheet" crossorigin href="./assets/index.css">
+    </head>
+    <body>
+        <nw-app></nw-app>
+        <template id="app-template">
+            <nw-sidebar></nw-sidebar>
+            <main aria-label="Workspace"><nw-toolbar></nw-toolbar><nw-note-list></nw-note-list><nw-note-pane></nw-note-pane></main>
+            <nw-status></nw-status>
+            <dialog aria-labelledby="trash-title">
+                <h2 id="trash-title">Empty trash?</h2>
+                <p></p>
+                <form method="dialog">
+                    <button autofocus>Cancel</button>
+                    <button type="button" id="confirm-trash">Delete permanently</button>
+                </form>
+            </dialog>
+        </template>
+        <template id="sidebar-template">
+            <header class="brand">
+                <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="2" width="10" height="12" rx="2" />
+                    <path d="M5.75 5.5h4.5M5.75 8h4.5M5.75 10.5h2.5" />
+                </svg>
+                <h1>Notes</h1>
+            </header>
+            <nav aria-label="Notebooks">
+                <h2>Notebooks</h2>
+                <ul></ul>
+            </nav>
+        </template>
+        <template id="toolbar-template">
+            <div class="browse-bar">
+                <div class="views" role="group" aria-label="Browse notes">
+                    <button id="recent" aria-pressed="false">Recent</button>
+                    <button id="page-four" aria-pressed="false">Page 4</button>
+                    <button id="filter-tags" aria-pressed="false">Selected tags</button>
+                    <button id="open-todos" aria-pressed="false">Open tasks</button>
+                    <button id="open-history" aria-pressed="false">Field guide</button>
+                </div>
+                <label class="search">
+                    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round">
+                        <circle cx="7" cy="7" r="4" />
+                        <path d="m10 10 3 3" />
+                    </svg>
+                    <input id="query" dir="auto" type="search" aria-label="Search notes" placeholder="Search notes…" />
+                </label>
+            </div>
+            <div class="action-bar" role="group" aria-label="Manage notes">
+                <button id="append">
+                    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                        <path d="M8 3.5v9M3.5 8h9" />
+                    </svg>
+                    Append blocks
+                </button>
+                <button id="import">
+                    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 2.5v7M5.25 6.75 8 9.5l2.75-2.75M3 11.5v1.25a.75.75 0 0 0 .75.75h8.5a.75.75 0 0 0 .75-.75V11.5" />
+                    </svg>
+                    Import
+                </button>
+                <button id="archive">
+                    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2.25" y="2.75" width="11.5" height="3" rx="0.75" />
+                        <path d="M3.5 5.75v7a.75.75 0 0 0 .75.75h7.5a.75.75 0 0 0 .75-.75v-7M6.5 8.5h3" />
+                    </svg>
+                    Archive
+                </button>
+                <button id="trash">
+                    <svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 4.5h10M6 4.5V3a.75.75 0 0 1 .75-.75h2.5A.75.75 0 0 1 10 3v1.5M4.5 4.5l.6 8.1a.75.75 0 0 0 .75.65h4.3a.75.75 0 0 0 .75-.65l.6-8.1" />
+                    </svg>
+                    Move to trash
+                </button>
+                <button id="empty-trash">Empty trash</button>
+            </div>
+        </template>
+        <template id="list-template">
+            <header class="list-heading">
+                <h2 dir="auto"></h2>
+                <span class="result-count"></span>
+            </header>
+            <p class="empty-list">No matching notes</p>
+            <ul></ul>
+        </template>
+        <template id="row-template">
+            <li>
+                <button type="button">
+                    <strong dir="auto"></strong>
+                    <span class="snippet" dir="auto"></span>
+                    <small class="row-meta"></small>
+                </button>
+            </li>
+        </template>
+        <template id="pane-template">
+            <article>
+                <header class="note-header">
+                    <h2 dir="auto">Choose a note</h2>
+                    <p class="note-details" hidden></p>
+                </header>
+                <div class="blocks"></div>
+                <section hidden>
+                    <h3>Revision history</h3>
+                    <ol></ol>
+                </section>
+            </article>
+        </template>
+        <template id="revision-template">
+            <li>
+                <span class="revision-label"></span>
+                <p class="revision-preview" dir="auto"></p>
+            </li>
+        </template>
+        <template id="status-template">
+            <p role="status">Opening workspace…</p>
+        </template>
+    </body>
+</html>
