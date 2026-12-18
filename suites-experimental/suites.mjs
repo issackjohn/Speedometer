@@ -79,7 +79,84 @@ function getNumberOfCommentPages() {
     return Math.max(1, Math.round(getNumberOfItemsToAdd() / 34));
 }
 
+function waitForApp(page, name, action) {
+    const listeners = new AbortController();
+    return new Promise((resolve, reject) => {
+        page.addEventListener(name, resolve, { signal: listeners.signal });
+        page.addEventListener("storage-error", (event) => reject(event.detail), { signal: listeners.signal });
+        const result = action();
+        if (result && typeof result.then === "function")
+            result.catch(reject);
+    }).finally(() => listeners.abort());
+}
+
+function notesStep(name, action) {
+    return new BenchmarkTestStep(name, (page) => {
+        page.call("assertNotesWorkspaceIdle");
+        return action(page);
+    });
+}
+
+function clickNotesTool(page, id, event = "workspace-rendered") {
+    return waitForApp(page, event, () => page.querySelector(`#${id}`, ["nw-app", "nw-toolbar"]).click());
+}
+
+const notesWorkspaceTests = [
+    notesStep("OpenRecentNotes", (page) => clickNotesTool(page, "recent")),
+    notesStep("JumpToPage4", (page) => clickNotesTool(page, "page-four")),
+    notesStep("FilterAnyOf3Tags", (page) => clickNotesTool(page, "filter-tags")),
+    notesStep("SearchTypeahead", async (page) => {
+        const field = page.querySelector("#query", ["nw-app", "nw-toolbar"]);
+        for (const prefix of ["خ", "خط", "خطط", "p", "pl", "pla"]) {
+            await waitForApp(page, "workspace-rendered", () => {
+                field.setValue(prefix);
+                field.dispatchEvent("input");
+            });
+        }
+    }),
+    notesStep("OpenNoteWithHistory", async (page) => {
+        for (const row of page.querySelectorAll("button", ["nw-app", "nw-note-list"]).slice(0, 3))
+            await waitForApp(page, "workspace-rendered", () => row.click());
+        await clickNotesTool(page, "open-history");
+    }),
+    notesStep("AppendBlocks", async (page) => {
+        for (let i = 0; i < 4; i++)
+            await clickNotesTool(page, "append");
+    }),
+    notesStep("ImportNotebook", (page) => clickNotesTool(page, "import")),
+    notesStep("OpenImportedOpenTodos", (page) => clickNotesTool(page, "open-todos")),
+    notesStep("BulkArchive25", (page) => clickNotesTool(page, "archive")),
+    notesStep("TrashTenOneByOne", (page) => clickNotesTool(page, "trash")),
+    notesStep("EmptyTrash", async (page) => {
+        const listeners = new AbortController();
+        const opened = await new Promise((resolve, reject) => {
+            page.addEventListener("trash-ready", () => resolve(true), { signal: listeners.signal });
+            page.addEventListener("trash-empty", () => resolve(false), { signal: listeners.signal });
+            page.addEventListener("storage-error", (event) => reject(event.detail), { signal: listeners.signal });
+            page.querySelector("#empty-trash", ["nw-app", "nw-toolbar"]).click();
+        }).finally(() => listeners.abort());
+        if (opened)
+            await waitForApp(page, "workspace-rendered", () => page.querySelector("#confirm-trash", ["nw-app"]).click());
+        await waitForApp(page, "workspace-verified", () => page.call("verifyNotesWorkspace"));
+        page.call("assertNotesWorkspaceIdle");
+    }),
+];
+
 export const ExperimentalSuites = freezeSuites([
+    ...[
+        ["IndexedDB", "vanilla", []],
+        ["DexieJS", "dexie", ["dexie"]],
+    ].map(([label, backend, tags]) => ({
+        name: `NotesWorkspace-WebComponents-${label}`,
+        url: `suites-experimental/notes-workspace-wc/dist/index.html?backend=${backend}`,
+        resources: "suites-experimental/notes-workspace-wc/dist/resources.txt",
+        type: "async",
+        tags: ["notes-workspace", "indexeddb", "webcomponents", ...tags, "experimental"],
+        prepare(page) {
+            return waitForApp(page, "workspace-ready", () => page.call("prepareNotesWorkspace"));
+        },
+        tests: notesWorkspaceTests,
+    })),
     {
         name: "TodoMVC-LocalStorage",
         url: "suites-experimental/todomvc-localstorage/dist/index.html",

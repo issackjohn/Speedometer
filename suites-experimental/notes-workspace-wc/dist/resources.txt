@@ -1,0 +1,6 @@
+assets/dexie.js
+assets/index.css
+assets/index.js
+dexie-LICENSE.txt
+dexie-NOTICE.txt
+index.html
